@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14532d">
+<title>Lacný nákup</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly, practical, quick at the shelf
+   IDEA: a shop receipt that ranks stores
+   PICTURE: receipt card with a bar per store, cheapest on top
+   COLOUR+TYPE: basil green ground, paper white, tomato accent; Figtree
+   LAYOUT: one column, result first, sticky bottom summary on phones */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef3ec,#0d1a12);--paper:light-dark(#ffffff,#15241a);--ink:light-dark(#12210f,#e9f2e6);--mut:light-dark(#5d6b5a,#9db09a);
+--line:light-dark(#dfe7dc,#24382b);--g:light-dark(#14532d,#4ade80);--g2:light-dark(#dcfce7,#163a24);--tom:light-dark(#dc2626,#f87171);--tom2:light-dark(#fee2e2,#3b1717);--soft:light-dark(#f6f9f4,#11201a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;padding-bottom:84px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--g);color:#fff;padding:22px max(5vw,18px) 64px}
+:root .top{background:light-dark(#14532d,#0b2e18)}
+.top .in{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;border-radius:12px;background:#fff;display:grid;place-items:center;flex:none}
+.top h1{margin:0;font-size:26px;line-height:1.05;font-weight:800;letter-spacing:-.4px}
+.top p{margin:2px 0 0;font-size:13.5px;opacity:.85}
+.wrap{max-width:640px;margin:-48px auto 0;padding:0 12px}
+</style>
+<header class="top"><div class="in">
+  <div class="logo"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 6h4l3 14h13l3-10H10" fill="none" stroke="#14532d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="13" cy="26" r="2.4" fill="#dc2626"/><circle cx="23" cy="26" r="2.4" fill="#dc2626"/></svg></div>
+  <div><h1>Lacný nákup</h1><p id="sub">Kde ma nákup vyjde najlacnejšie</p></div>
+</div></header>
+
+<main class="wrap">
+
+<style>
+.card{background:var(--paper);border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:0 1px 0 var(--line),0 8px 24px -16px rgba(0,0,0,.25)}
+.card h2{font-size:17px;margin:0 0 10px;font-weight:700;display:flex;align-items:center;gap:8px}
+.card h2 .r{margin-left:auto;font-size:13.5px;font-weight:500;color:var(--mut);background:none;border:0;padding:6px}
+.rec{position:relative}
+.rec:after{content:"";position:absolute;left:0;right:0;bottom:-16px;height:10px;background:radial-gradient(circle at 6px -2px,transparent 6px,var(--paper) 6.5px) 0 0/12px 10px repeat-x}
+.st{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 4px;border-bottom:1px dashed var(--line);cursor:pointer;border-radius:10px}
+.st:last-child{border-bottom:0}
+.st:hover{background:var(--soft)}
+.st .nm{font-weight:700;font-size:17px;display:flex;align-items:center;gap:8px}
+.st .nm i{width:12px;height:12px;border-radius:4px;flex:none}
+.st .tot{font-weight:800;font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.st .bar{grid-column:1/-1;height:8px;border-radius:6px;background:var(--soft);overflow:hidden}
+.st .bar b{display:block;height:100%;border-radius:6px;transition:width .4s ease}
+.st .nt{grid-column:1/-1;font-size:13px;color:var(--mut)}
+.st .nt.m{color:var(--tom)}
+.st.best{background:var(--g2)}
+.st.best .tot{color:var(--g)}
+.st.part .tot{color:var(--mut);font-size:16px;font-weight:600}
+.tag{font-size:11px;font-weight:800;background:var(--g);color:var(--paper);padding:2px 7px;border-radius:6px;letter-spacing:.2px}
+.tip{margin-top:12px;display:flex;gap:10px;align-items:flex-start;background:var(--soft);border-radius:14px;padding:12px;font-size:14.5px}
+.tip b{color:var(--g)}
+.empty{color:var(--mut);text-align:center;padding:18px 8px;font-size:15px}
+</style>
+<section class="card rec" aria-live="polite">
+  <h2>Kde nakúpiš najlacnejšie</h2>
+  <div id="rank"></div>
+  <div id="tips"></div>
+</section>
+<div style="height:10px"></div>
+
+<style>
+.row{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .t{flex:1}
+.row .t b{display:block;font-weight:600;font-size:15.5px;line-height:1.25}
+.row .t span{font-size:13px;color:var(--mut)}
+.step{display:flex;align-items:center;background:var(--soft);border-radius:12px}
+.step button{border:0;background:none;width:40px;height:44px;font-size:20px;font-weight:600;color:var(--g)}
+.step input{width:44px;border:0;background:none;text-align:center;font-weight:700;font-size:16px}
+.del{border:0;background:none;color:var(--mut);width:36px;height:44px;font-size:18px}
+</style>
+<section class="card">
+  <h2>Môj nákup <span id="cnt" style="color:var(--mut);font-weight:500;font-size:14px"></span><button class="r" id="clear">Vymazať</button></h2>
+  <div id="list"></div>
+</section>
+
+<style>
+.search{display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:14px;padding:0 12px;border:1.5px solid transparent}
+.search:focus-within{border-color:var(--g)}
+.search input{flex:1;border:0;background:none;padding:12px 0;font-size:16px;outline:0}
+.cats{display:flex;gap:6px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}
+.cats button{flex:none;border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:7px 13px;font-size:14px;font-weight:600;min-height:38px}
+.cats button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+.it{text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:14px;padding:10px 12px;min-height:58px;display:flex;flex-direction:column;justify-content:center}
+.it b{font-weight:600;font-size:14.5px;line-height:1.2}
+.it span{font-size:12.5px;color:var(--mut)}
+.it.in{border-color:var(--g);background:var(--g2)}
+.it.in b:before{content:"✓ ";color:var(--g)}
+</style>
+<section class="card">
+  <h2>Pridať</h2>
+  <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="q" placeholder="mlieko, maslo, rezne, voda…" autocomplete="off" aria-label="Hľadať"></label>
+  <div class="cats" id="cats"></div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<style>
+.form{display:grid;gap:10px}
+.form input,.form select{width:100%;border:1.5px solid var(--line);background:var(--soft);border-radius:12px;padding:11px 12px;font-size:16px}
+.prices{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.prices label{font-size:13px;color:var(--mut);font-weight:600}
+.btn{border:0;background:var(--g);color:var(--paper);border-radius:12px;padding:12px 16px;font-weight:700;font-size:16px;min-height:46px}
+.btn.ghost{background:var(--soft);color:var(--ink)}
+.hint{font-size:13px;color:var(--mut);margin:0}
+details summary{cursor:pointer;font-weight:700;font-size:17px;list-style:none;display:flex;align-items:center;gap:8px}
+details summary:after{content:"+";margin-left:auto;font-size:22px;color:var(--g)}
+details[open] summary:after{content:"–"}
+</style>
+<section class="card">
+  <details id="own">
+    <summary>Vlastné položky <span style="font-weight:500;font-size:13.5px;color:var(--mut)">vody, alkohol, Biedronka…</span></summary>
+    <p class="hint" style="margin:10px 0">Čo štátny porovnávač nesleduje, si pridáš sám. Napíš cenu len tam, kde ju poznáš, napríklad z letáku alebo bločku.</p>
+    <form class="form" id="ownForm">
+      <input id="oName" placeholder="Názov, napr. Minerálka Budiš 1,5 l" required>
+      <select id="oCat"><option>Vody a nápoje</option><option>Alkohol</option><option>Drogéria</option><option>Sladkosti</option><option>Iné</option></select>
+      <div class="prices" id="oPrices"></div>
+      <div style="display:flex;gap:8px"><button class="btn" type="submit" id="oSave">Uložiť položku</button><button class="btn ghost" type="button" id="oCancel" hidden>Zrušiť</button></div>
+    </form>
+  </details>
+</section>
+
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;font-weight:700;font-size:14.5px;display:flex;align-items:center;gap:7px;min-height:42px}
+.chip i{width:11px;height:11px;border-radius:4px}
+.chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.foot{font-size:12.5px;color:var(--mut);padding:6px 8px 20px;line-height:1.55}
+.foot a{color:inherit}
+</style>
+<section class="card">
+  <h2>Moje obchody</h2>
+  <div class="chips" id="shops"></div>
+</section>
+<p class="foot" id="foot"></p>
+</main>
+
+<style>
+.dock{position:fixed;left:0;right:0;bottom:0;padding:10px max(12px,env(safe-area-inset-left)) calc(10px + env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5;transform:translateY(110%);transition:transform .25s}
+.dock.show{transform:none}
+.dock button{max-width:616px;width:100%;border:0;border-radius:14px;background:var(--g);color:var(--paper);padding:12px 16px;font-weight:700;font-size:16px;display:flex;justify-content:space-between;align-items:center;min-height:50px}
+dialog{border:0;border-radius:22px 22px 0 0;padding:0;width:100%;max-width:640px;max-height:88vh;margin:auto auto 0;background:var(--paper);color:var(--ink)}
+@media(min-width:700px){dialog{border-radius:22px;margin:auto}}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.dh{position:sticky;top:0;background:var(--paper);padding:16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+.dh b{font-size:19px}
+.dh i{width:14px;height:14px;border-radius:4px}
+.dh button{margin-left:auto;border:0;background:var(--soft);border-radius:10px;width:40px;height:40px;font-size:18px}
+.db{padding:4px 16px 20px}
+.li{display:flex;gap:10px;padding:11px 0;border-bottom:1px dashed var(--line);font-size:14.5px}
+.li .t{flex:1}
+.li .t small{display:block;color:var(--mut);font-size:12.5px;line-height:1.35}
+.li .p{text-align:right;font-weight:700;white-space:nowrap}
+.li .p small{display:block;font-weight:500;color:var(--mut);font-size:12px}
+.ak{display:inline-block;background:var(--tom2);color:var(--tom);font-size:11px;font-weight:800;padding:1px 6px;border-radius:6px;margin-left:4px}
+.mis{color:var(--tom)}
+</style>
+<div class="dock" id="dock"><button id="dockBtn"></button></div>
+<dialog id="dlg"><div class="dh"><i id="dI"></i><b id="dT"></b><button onclick="dlg.close()" aria-label="Zavrieť">✕</button></div><div class="db" id="dB"></div></dialog>
+
+<script>window.EMBED = __DATA__;</script>
+<script>
+{
+const SHOPS=["Lidl","Kaufland","Tesco","Billa","Biedronka","Terno","Fresh"];
+const COL={Lidl:"#0050aa",Kaufland:"#e10915",Tesco:"#00539f",Billa:"#f5c400",Biedronka:"#d6001c",Terno:"#f26a10",Fresh:"#7ab929"};
+const CAT_ORDER=["Pečivo","Mliečne a vajcia","Mäso a údeniny","Ovocie a zelenina","Trvanlivé","Vody a nápoje","Alkohol","Drogéria","Sladkosti","Iné"];
+const st={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const eur=n=>n.toLocaleString("sk-SK",{minimumFractionDigits:2,maximumFractionDigits:2})+" €";
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+const $=id=>document.getElementById(id);
+
+let DATA=window.EMBED, cart=st.get("ln.cart",{}), shops=st.get("ln.shops",["Lidl","Kaufland","Tesco","Billa"]), own=st.get("ln.own",[]), cat="Všetko", editing=null;
+let byId={};
+function index(){ byId={}; for(const i of DATA.items) byId[i.id]=i; for(const o of own) byId[o.id]=o; for(const k of Object.keys(cart)) if(!byId[k]) delete cart[k]; }
+
+function dateSk(s){const [y,m,d]=s.split("-").map(Number);return d+". "+m+". "+y;}
+function age(){const [y,m,d]=DATA.date.split("-").map(Number);const t=new Date();return Math.round((new Date(t.getFullYear(),t.getMonth(),t.getDate())-new Date(y,m-1,d))/864e5);}
+function head(){ const a=age(); $("sub").textContent=(a<=0?"Dnešné ceny":a===1?"Ceny zo včera":"Ceny z "+dateSk(DATA.date)+" ("+a+" dní)")+" · cenyslovensko.sk";
+  $("foot").innerHTML="Ceny základných potravín sú z verejného štátneho porovnávača <a href='https://cenyslovensko.sk' target='_blank' rel='noopener'>cenyslovensko.sk</a> (Ministerstvo financií SR), stav k "+esc(dateSk(DATA.date))+". Pri každej veci appka berie najlacnejší porovnateľný výrobok v reťazci. V konkrétnej predajni sa cena môže líšiť o pár centov, akcie platia do dátumu v obchode. Biedronku, vody a alkohol porovnávač nesleduje. Ich ceny sú z aktuálnych letákov, takže ide o akciové ceny, ktoré platia do dátumu pri cene. Niektoré platia len s aplikáciou alebo vernostnou kartou obchodu. Čo v letáku nie je, si môžeš pridať ako vlastnú položku. Všetko je orientačné."; }
+
+const TODAY=(()=>{const t=new Date();return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");})();
+function live(p){return p&&!(p.do&&p.do<TODAY);}
+function unitPrice(it,s){const p=it.p[s];return live(p)?p.u*it.q:null;}
+function totals(){
+  const ids=Object.keys(cart);
+  return shops.map(s=>{let sum=0,miss=[];for(const id of ids){const it=byId[id],v=unitPrice(it,s);if(v==null)miss.push(it.name);else sum+=v*cart[id];}return{s,sum,miss};})
+    .sort((a,b)=>(a.miss.length-b.miss.length)||(a.sum-b.sum));
+}
+function split(){ // každú vec tam, kde je najlacnejšia
+  let sum=0,where={},ok=true;
+  for(const id of Object.keys(cart)){const it=byId[id];let best=null;for(const s of shops){const v=unitPrice(it,s);if(v!=null&&(best==null||v<best.v))best={s,v};}
+    if(!best){ok=false;continue;} sum+=best.v*cart[id]; where[best.s]=(where[best.s]||0)+1;}
+  return{sum,where,ok};
+}
+
+function renderRank(){
+  const ids=Object.keys(cart), el=$("rank"), tp=$("tips"), dock=$("dock");
+  if(!ids.length){el.innerHTML='<div class="empty">Pridaj veci do nákupu a uvidíš, ktorý obchod vyjde najlacnejšie.</div>';tp.innerHTML="";dock.classList.remove("show");return;}
+  if(!shops.length){el.innerHTML='<div class="empty">Dole vyber aspoň jeden obchod.</div>';tp.innerHTML="";dock.classList.remove("show");return;}
+  const t=totals(), best=t[0], max=Math.max(...t.map(r=>r.sum),0.01);
+  el.innerHTML=t.map((r,i)=>{const isBest=i===0&&!r.miss.length;
+    const note=r.miss.length?(r.miss.length===ids.length?"nemáš tu zadané ceny":"chýba: "+r.miss.slice(0,3).map(esc).join(", ")+(r.miss.length>3?" a ďalšie ("+r.miss.length+")":"")):(isBest?"najlacnejšie":(r.sum-best.sum<0.005?"rovnako lacno":"o "+eur(r.sum-best.sum)+" drahšie"));
+    return `<div class="st ${isBest?"best":""} ${r.miss.length?"part":""}" data-s="${r.s}" role="button" tabindex="0"><div class="nm"><i style="background:${COL[r.s]}"></i>${r.s} ${isBest?'<span class="tag">NAJLACNEJŠIE</span>':""}</div>
+    <div class="tot">${r.miss.length===ids.length?"–":(r.miss.length?"len "+eur(r.sum):eur(r.sum))}</div><div class="bar"><b style="width:${r.miss.length===ids.length?0:Math.max(4,r.sum/max*100)}%;background:${COL[r.s]}"></b></div><div class="nt ${r.miss.length?"m":""}">${note}</div></div>`}).join("");
+  el.querySelectorAll(".st").forEach(n=>{n.onclick=()=>detail(n.dataset.s);n.onkeydown=e=>{if(e.key==="Enter")detail(n.dataset.s)}});
+  const full=t.filter(r=>!r.miss.length); let h="";
+  if(full.length>1){const w=full[full.length-1],d=w.sum-full[0].sum; if(d>0.005)h+=`<div class="tip"><span>💶</span><div>V <b>${full[0].s}</b> ušetríš <b>${eur(d)}</b> oproti ${w.s}.</div></div>`;}
+  const sp=split(); const ws=Object.keys(sp.where);
+  if(full.length&&ws.length>1&&full[0].sum-sp.sum>0.5) h+=`<div class="tip"><span>🧺</span><div>Keby si každú vec kúpil tam, kde je najlacnejšia (${ws.map(s=>s+" "+sp.where[s]+"×").join(", ")}), dal by si <b>${eur(sp.sum)}</b>, teda o ${eur(full[0].sum-sp.sum)} menej.</div></div>`;
+  tp.innerHTML=h;
+  if(full.length){$("dockBtn").innerHTML=`<span>Najlacnejšie: ${full[0].s}</span><span>${eur(full[0].sum)}</span>`;dock.classList.add("show");} else dock.classList.remove("show");
+}
+
+function renderList(){
+  const ids=Object.keys(cart); $("cnt").textContent=ids.length?"· "+ids.length:"";
+  $("list").innerHTML=ids.length?ids.map(id=>{const it=byId[id];return `<div class="row"><div class="t"><b>${esc(it.name)}</b><span>${esc(it.portion)}</span></div>
+    <div class="step"><button data-a="-" data-id="${id}" aria-label="Menej">−</button><input inputmode="decimal" aria-label="Množstvo" value="${String(cart[id]).replace(".",",")}" data-id="${id}"><button data-a="+" data-id="${id}" aria-label="Viac">+</button></div>
+    <button class="del" data-del="${id}" aria-label="Odstrániť">✕</button></div>`}).join(""):'<div class="empty">Zatiaľ prázdny. Ťukni na veci nižšie.</div>';
+  $("list").querySelectorAll("button[data-a]").forEach(b=>b.onclick=()=>{const it=byId[b.dataset.id],s=(it.unit==="kg"&&it.q===1)?0.5:1;cart[it.id]=Math.round(((cart[it.id]||0)+(b.dataset.a==="+"?s:-s))*100)/100;if(cart[it.id]<=0)delete cart[it.id];save();});
+  $("list").querySelectorAll("input").forEach(i=>i.onchange=()=>{const v=parseFloat(i.value.replace(",","."));if(v>0)cart[i.dataset.id]=v;else delete cart[i.dataset.id];save();});
+  $("list").querySelectorAll("button[data-del]").forEach(b=>b.onclick=()=>{delete cart[b.dataset.del];save();});
+}
+
+function allItems(){return [...DATA.items,...own];}
+function renderAdd(){
+  const cats=["Všetko",...CAT_ORDER.filter(c=>allItems().some(i=>i.cat===c))];
+  $("cats").innerHTML=cats.map(c=>`<button class="${c===cat?"on":""}" data-c="${esc(c)}">${esc(c)}</button>`).join("");
+  $("cats").querySelectorAll("button").forEach(b=>b.onclick=()=>{cat=b.dataset.c;renderAdd();});
+  const q=norm($("q").value.trim());
+  const list=allItems().filter(i=>(cat==="Všetko"||i.cat===cat)&&(!q||norm(i.name+" "+i.cat).includes(q)));
+  $("grid").innerHTML=list.length?list.map(i=>`<button class="it ${cart[i.id]?"in":""}" data-id="${i.id}"><b>${esc(i.name)}</b><span>${esc(i.portion)}${i.custom?" · vlastná":i.lf?" · z letákov":""}</span></button>`).join("")
+    :`<div class="empty" style="grid-column:1/-1">Toto porovnávač nesleduje. Pridaj si to ako <a href="#" id="toOwn">vlastnú položku</a>.</div>`;
+  $("grid").querySelectorAll(".it").forEach(b=>b.onclick=()=>{const id=b.dataset.id;if(cart[id])delete cart[id];else cart[id]=1;save();});
+  const to=$("toOwn"); if(to) to.onclick=e=>{e.preventDefault();$("own").open=true;$("oName").value=$("q").value;$("own").scrollIntoView({behavior:"smooth"});};
+}
+
+function renderShops(){
+  $("shops").innerHTML=SHOPS.map(s=>`<button class="chip ${shops.includes(s)?"on":""}" data-s="${s}" aria-pressed="${shops.includes(s)}"><i style="background:${COL[s]}"></i>${s}</button>`).join("");
+  $("shops").querySelectorAll(".chip").forEach(c=>c.onclick=()=>{const s=c.dataset.s;shops=shops.includes(s)?shops.filter(x=>x!==s):SHOPS.filter(x=>shops.includes(x)||x===s);save();});
+}
+
+function ownForm(it){
+  editing=it||null;
+  $("oPrices").innerHTML=SHOPS.map(s=>`<label>${s}<input inputmode="decimal" data-s="${s}" placeholder="€" value="${it&&it.p[s]?String(it.p[s].c).replace(".",","):""}"></label>`).join("");
+  $("oName").value=it?it.name:""; if(it) $("oCat").value=it.cat;
+  $("oSave").textContent=it?"Uložiť zmeny":"Uložiť položku"; $("oCancel").hidden=!it;
+}
+$("ownForm").onsubmit=e=>{e.preventDefault();const name=$("oName").value.trim();if(!name)return;const p={};
+  $("oPrices").querySelectorAll("input").forEach(i=>{const v=parseFloat(i.value.replace(",","."));if(v>0)p[i.dataset.s]={n:name,s:"1 ks",c:v,u:v,a:0};});
+  if(editing){Object.assign(editing,{name,cat:$("oCat").value,p});}
+  else{const id="own-"+Date.now().toString(36);own.push({id,cat:$("oCat").value,name,portion:"ks",q:1,unit:"ks",p,custom:true});cart[id]=1;}
+  ownForm();save();};
+$("oCancel").onclick=()=>ownForm();
+
+function detail(s){
+  $("dT").textContent=s;$("dI").style.background=COL[s];let sum=0;
+  const rows=Object.keys(cart).map(id=>{const it=byId[id],p=live(it.p[s])?it.p[s]:null,n=cart[id],nn=String(n).replace(".",",");
+    if(!p)return `<div class="li"><div class="t">${nn}× ${esc(it.name)}<small class="mis">${it.custom?"Cenu pre tento obchod si nezadal":(it.lf?"Tento týždeň nie je v letáku tohto obchodu":"V porovnávači pre tento obchod nie je")}</small></div>${it.custom?`<div class="p"><button class="btn ghost" style="padding:6px 10px;min-height:36px;font-size:13px" data-edit="${id}">Doplniť</button></div>`:""}</div>`;
+    const v=p.u*it.q*n;sum+=v;
+    return `<div class="li"><div class="t">${nn}× ${esc(it.name)} <span style="color:var(--mut)">(${esc(it.portion)})</span><small>${it.custom?"vlastná cena":esc(p.n)+" · "+esc(p.s)+" za "+eur(p.c)}${p.a?'<span class="ak">AKCIA'+(p.do?" do "+dateSk(p.do).replace(/ \d{4}$/,""):"")+'</span>':""}${p.app?'<span class="ak" style="background:var(--g2);color:var(--g)">S APLIKÁCIOU</span>':""}</small>${it.custom?`<small><a href="#" data-edit="${id}">upraviť</a></small>`:""}</div><div class="p">${eur(v)}${it.custom?"":`<small>${eur(p.u)}/${esc(it.unit)}</small>`}</div></div>`;}).join("");
+  $("dB").innerHTML=rows+`<div class="li" style="border:0;font-size:16px"><div class="t"><b>Spolu</b></div><div class="p">${eur(sum)}</div></div>`;
+  $("dB").querySelectorAll("[data-edit]").forEach(b=>b.onclick=e=>{e.preventDefault();dlg.close();$("own").open=true;ownForm(byId[b.dataset.edit]);$("own").scrollIntoView({behavior:"smooth"});});
+  dlg.showModal();
+}
+
+const clr=$("clear");let clrT;
+clr.onclick=()=>{if(!Object.keys(cart).length)return;if(clr.dataset.s){clearTimeout(clrT);delete clr.dataset.s;clr.textContent="Vymazať";cart={};save();return;}
+  clr.dataset.s=1;clr.textContent="Naozaj vymazať?";clrT=setTimeout(()=>{delete clr.dataset.s;clr.textContent="Vymazať";},3000);};
+$("q").oninput=renderAdd;
+$("dockBtn").onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
+const dlg=$("dlg");
+
+function save(){st.set("ln.cart",cart);st.set("ln.shops",shops);st.set("ln.own",own);index();render();}
+function render(){renderRank();renderList();renderAdd();renderShops();}
+index();head();ownForm();render();
+
+// v repozitári: načítaj najnovšie ceny zo súboru data.json (aktualizuje ho automatika)
+fetch("data.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.items&&d.date>=DATA.date){DATA=d;index();head();render();}}).catch(()=>{});
+if("serviceWorker" in navigator && location.protocol==="https:" && !location.hostname.endsWith("claude.ai") && !location.hostname.includes("claudeusercontent")) navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
