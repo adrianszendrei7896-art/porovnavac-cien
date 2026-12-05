@@ -428,7 +428,7 @@ function importShared(){const m=location.hash.match(/#zoznam=([^&]+)/);if(!m)ret
     for(const o of d.o||[]) if(!own.find(x=>x.id===o.id)) own.push(o);
     index(); let n=0; for(const id in d.c) if(byId[id]){cart[id]=d.c[id];n++;} Object.assign(sz,d.z||{});
     history.replaceState(null,"",location.pathname+location.search); save();
-    const msg=$("shareMsg");msg.textContent="Pridal som "+n+" vecí zo zdieľaného zoznamu.";msg.hidden=false;setTimeout(()=>{msg.hidden=true;},8000);
+    const msg=$("shareMsg");msg.textContent="Pridal som "+n+" "+(n===1?"vec":n<5?"veci":"vecí")+" zo zdieľaného zoznamu.";msg.hidden=false;setTimeout(()=>{msg.hidden=true;},8000);
   }catch(e){}}
 // vývoj ceny
 let HIST=null;
