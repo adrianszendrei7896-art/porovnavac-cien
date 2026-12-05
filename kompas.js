@@ -13,7 +13,8 @@ window.__out = null; window.__prog = "";
     "muka", "cukor", "praskovy-cukor", "ryza", "cestoviny", "spagety", "ovsene-vlocky", "sosovica", "fazula",
     "slnecnicovy-olej", "repkovy-olej",
     "budis", "baldovska", "magnesia", "rajec", "mattoni", "mineralna-voda", "coca-cola", "fanta", "sprite", "pepsi", "kofola",
-    "red-bull", "hell", "dzus", "pivo", "vino", "vodka", "rum", "whisky", "bylinny-liker", "becherovka"];
+    "red-bull", "hell", "dzus", "pivo", "vino", "vodka", "rum", "whisky", "bylinny-liker", "becherovka",
+    "kava", "zrnkova-kava", "cokolada", "nutella", "horalky", "taveny-syr", "toaletny-papier", "praci-prostriedok", "sampon", "sprchovaci-gel", "zubna-pasta", "plienky", "detska-vyziva"];
   const STORES = { "Lidl": "Lidl", "Kaufland": "Kaufland", "TESCO": "Tesco", "TESCO supermarket": "Tesco",
     "Biedronka": "Biedronka", "COOP Jednota": "COOP Jednota", "Terno": "Terno", "FRESH": "Fresh" };
   const sleep = ms => new Promise(r => setTimeout(r, ms));

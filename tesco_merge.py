@@ -22,6 +22,14 @@ def iso(t):
     return f"{m.group(3)}-{int(m.group(2)):02d}-{int(m.group(1)):02d}" if m else None
 
 
+def fmt_size(q, unit):
+    if unit == "kg":
+        return f"{round(q * 1000)} g" if q < 1 else f"{q:g} kg".replace(".", ",")
+    if unit == "l":
+        return f"{round(q * 1000)} ml" if q < 0.5 else f"{q:g} l".replace(".", ",")
+    return f"{q:g} ks"
+
+
 def main():
     path, raw_path, date = sys.argv[1], sys.argv[2], sys.argv[3]
     data = json.load(open(path))
@@ -44,14 +52,14 @@ def main():
             wanted += 1
             r = by_name.get(name.lower())
             c = num(r[1]) if r else None
-            if not c or c <= 0 or c > 10:
+            if not c or c <= 0 or c > 60:
                 missing.append(name)
                 continue
             found += 1
             reg[size] = {"n": name, "c": c}
             cc, valid = num(r[2]), iso(r[3])
             if cc and valid and valid >= date and cc < c and (not promo or cc / float(size) < promo["u"]):
-                promo = {"n": name + " (s Clubcard)", "s": size.replace(".", ",") + " l", "c": cc,
+                promo = {"n": name + " (s Clubcard)", "s": fmt_size(float(size), it.get("unit", "l")), "c": cc,
                          "u": round(cc / float(size), 2), "a": 1, "lf": 1, "app": 1, "do": valid}
         if reg:
             it.setdefault("r", {})["Tesco"] = reg

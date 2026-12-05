@@ -4,7 +4,8 @@
 // { "<hľadané slovo>": [[názov, bežná cena, text ceny s Clubcard alebo null, platnosť akcie alebo null], ...] }
 window.__out = null; window.__prog = "";
 (async function () {
-  const QUERIES = ["budiš", "baldovská", "magnesia", "rajec", "mattoni", "coca-cola", "fanta", "sprite", "pepsi", "kofola"];
+  const QUERIES = ["budiš", "baldovská", "magnesia", "rajec", "mattoni", "coca-cola", "fanta", "sprite", "pepsi", "kofola",
+    "káva mletá", "zrnková káva", "mliečna čokoláda", "nutella", "horalky", "tavený syr", "toaletný papier", "prací gél", "šampón", "sprchový gél", "zubná pasta", "ovocná kapsička", "plienky"];
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const clean = t => t.replace(/ /g, " ").trim();
   const out = {};
