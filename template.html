@@ -226,8 +226,14 @@ function live(p){return p&&!(p.do&&p.do<TODAY);}
 const fmtL=v=>String(v).replace(".",",")+" l";
 function qOf(it){const v=sz[it.id];return it.sizes&&it.sizes.includes(v)?v:it.q;}
 function portionOf(it){return it.sizes?fmtL(qOf(it)):it.portion;}
-function hasLive(it){return shops.some(s=>live(it.p[s]));}
-function unitPrice(it,s){const p=it.p[s];return live(p)?p.u*qOf(it):null;}
+function offer(it,s){const q=qOf(it),p=it.p[s];let best=live(p)?{...p,v:p.u*q}:null;
+  const r=it.r&&it.r[s];
+  if(r){let o=r[String(q)];if(o)o={n:o.n,s:fmtL(q),c:o.c,u:o.c/q,v:o.c};
+    else{let m=null;for(const k in r){const u=r[k].c/parseFloat(k);if(!m||u<m.u)m={n:r[k].n,s:fmtL(parseFloat(k)),c:r[k].c,u};}if(m)o={...m,v:m.u*q,approx:1};}
+    if(o&&(!best||o.v<best.v))best=o;}
+  return best;}
+function hasLive(it){return shops.some(s=>offer(it,s));}
+function unitPrice(it,s){const o=offer(it,s);return o?o.v:null;}
 function totals(){
   const ids=Object.keys(cart);
   return shops.map(s=>{let sum=0,miss=[];for(const id of ids){const it=byId[id],v=unitPrice(it,s);if(v==null)miss.push(it.name);else sum+=v*cart[id];}return{s,sum,miss};})
@@ -278,7 +284,7 @@ function renderAdd(){
   $("cats").querySelectorAll("button").forEach(b=>b.onclick=()=>{cat=b.dataset.c;renderAdd();});
   const q=norm($("q").value.trim());
   const list=allItems().filter(i=>(cat==="Všetko"||i.cat===cat)&&(!q||norm(i.name+" "+i.cat).includes(q)));
-  $("grid").innerHTML=list.length?list.map(i=>`<button class="it ${cart[i.id]?"in":""}" data-id="${i.id}"><b>${esc(i.name)}</b><span>${esc(i.sizes?i.sizes.map(fmtL).join(" / "):i.portion)}${i.custom?" · vlastná":i.lf?(hasLive(i)?" · z letákov":" · tento týždeň bez akcie"):""}</span></button>`).join("")
+  $("grid").innerHTML=list.length?list.map(i=>`<button class="it ${cart[i.id]?"in":""}" data-id="${i.id}"><b>${esc(i.name)}</b><span>${esc(i.sizes?i.sizes.map(fmtL).join(" / "):i.portion)}${i.custom?" · vlastná":i.lf?(hasLive(i)?"":" · v tvojich obchodoch bez ceny"):""}</span></button>`).join("")
     :`<div class="empty" style="grid-column:1/-1">Toto porovnávač nesleduje. Pridaj si to ako <a href="#" id="toOwn">vlastnú položku</a>.</div>`;
   $("grid").querySelectorAll(".it").forEach(b=>b.onclick=()=>{const id=b.dataset.id;if(cart[id])delete cart[id];else cart[id]=1;save();});
   const to=$("toOwn"); if(to) to.onclick=e=>{e.preventDefault();$("own").open=true;$("oName").value=$("q").value;$("own").scrollIntoView({behavior:"smooth"});};
@@ -320,10 +326,10 @@ function renderMine(){
 
 function detail(s){
   $("dT").textContent=s;$("dI").style.background=COL[s];let sum=0;
-  const rows=Object.keys(cart).map(id=>{const it=byId[id],p=live(it.p[s])?it.p[s]:null,n=cart[id],nn=String(n).replace(".",",");
+  const rows=Object.keys(cart).map(id=>{const it=byId[id],p=offer(it,s),n=cart[id],nn=String(n).replace(".",",");
     if(!p)return `<div class="li"><div class="t">${nn}× ${esc(it.name)}<small class="mis">${it.custom?"Cenu pre tento obchod si nezadal":(it.lf?"Tento týždeň nie je v letáku tohto obchodu":"V porovnávači pre tento obchod nie je")}</small></div>${it.custom?`<div class="p"><button class="btn ghost" style="padding:6px 10px;min-height:36px;font-size:13px" data-edit="${id}">Doplniť</button></div>`:""}</div>`;
-    const v=p.u*qOf(it)*n;sum+=v;
-    return `<div class="li"><div class="t">${nn}× ${esc(it.name)} <span style="color:var(--mut)">(${esc(portionOf(it))})</span><small>${it.custom?"vlastná cena":esc(p.n)+" · "+esc(p.s)+" za "+eur(p.c)}${p.a?'<span class="ak">AKCIA'+(p.do?" do "+dateSk(p.do).replace(/ \d{4}$/,""):"")+'</span>':""}${p.app?'<span class="ak" style="background:var(--g2);color:var(--g)">S APLIKÁCIOU</span>':""}</small>${it.custom?`<small><a href="#" data-edit="${id}">upraviť</a></small>`:""}</div><div class="p">${eur(v)}${it.custom?"":`<small>${eur(p.u)}/${esc(it.unit)}</small>`}</div></div>`;}).join("");
+    const v=p.v*n;sum+=v;
+    return `<div class="li"><div class="t">${nn}× ${esc(it.name)} <span style="color:var(--mut)">(${esc(portionOf(it))})</span><small>${it.custom?"vlastná cena":esc(p.n)+" · "+esc(p.s)+" za "+eur(p.c)+(p.approx?" · prepočítané na tvoju veľkosť":"")}${p.a?'<span class="ak">AKCIA'+(p.do?" do "+dateSk(p.do).replace(/ \d{4}$/,""):"")+'</span>':""}${p.app?'<span class="ak" style="background:var(--g2);color:var(--g)">S APLIKÁCIOU</span>':""}</small>${it.custom?`<small><a href="#" data-edit="${id}">upraviť</a></small>`:""}</div><div class="p">${eur(v)}${it.custom?"":`<small>${eur(p.u)}/${esc(it.unit)}</small>`}</div></div>`;}).join("");
   $("dB").innerHTML=rows+`<div class="li" style="border:0;font-size:16px"><div class="t"><b>Spolu</b></div><div class="p">${eur(sum)}</div></div>`;
   $("dB").querySelectorAll("[data-edit]").forEach(b=>b.onclick=e=>{e.preventDefault();dlg.close();$("own").open=true;ownForm(byId[b.dataset.edit]);$("own").scrollIntoView({behavior:"smooth"});});
   dlg.showModal();
