@@ -79,6 +79,7 @@ button{cursor:pointer}
 .row .t{flex:1}
 .row .t b{display:block;font-weight:600;font-size:15.5px;line-height:1.25}
 .row .t span{font-size:13px;color:var(--mut)}
+.row .t select.sz{margin-top:3px;font:inherit;font-size:13px;padding:3px 6px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit}
 .step{display:flex;align-items:center;background:var(--soft);border-radius:12px}
 .step button{border:0;background:none;width:40px;height:44px;font-size:20px;font-weight:600;color:var(--g)}
 .step input{width:44px;border:0;background:none;text-align:center;font-weight:700;font-size:16px}
@@ -211,7 +212,7 @@ const eur=n=>n.toLocaleString("sk-SK",{minimumFractionDigits:2,maximumFractionDi
 const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
 const $=id=>document.getElementById(id);
 
-let DATA=window.EMBED, cart=st.get("ln.cart",{}), shops=st.get("ln.shops",["Lidl","Kaufland","Tesco","Billa"]), own=st.get("ln.own",[]), cat="Všetko", editing=null;
+let DATA=window.EMBED, cart=st.get("ln.cart",{}), shops=st.get("ln.shops",["Lidl","Kaufland","Tesco","Billa"]), own=st.get("ln.own",[]), sz=st.get("ln.sz",{}), cat="Všetko", editing=null;
 let byId={}; let hist=st.get("ln.hist",[]), fav=st.get("ln.fav",[]);
 function index(){ byId={}; for(const i of DATA.items) byId[i.id]=i; for(const o of own) byId[o.id]=o; for(const k of Object.keys(cart)) if(!byId[k]) delete cart[k]; }
 
@@ -222,7 +223,11 @@ function head(){ const a=age(); $("sub").textContent=(a<=0?"Dnešné ceny":a===1
 
 const TODAY=(()=>{const t=new Date();return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");})();
 function live(p){return p&&!(p.do&&p.do<TODAY);}
-function unitPrice(it,s){const p=it.p[s];return live(p)?p.u*it.q:null;}
+const fmtL=v=>String(v).replace(".",",")+" l";
+function qOf(it){const v=sz[it.id];return it.sizes&&it.sizes.includes(v)?v:it.q;}
+function portionOf(it){return it.sizes?fmtL(qOf(it)):it.portion;}
+function hasLive(it){return shops.some(s=>live(it.p[s]));}
+function unitPrice(it,s){const p=it.p[s];return live(p)?p.u*qOf(it):null;}
 function totals(){
   const ids=Object.keys(cart);
   return shops.map(s=>{let sum=0,miss=[];for(const id of ids){const it=byId[id],v=unitPrice(it,s);if(v==null)miss.push(it.name);else sum+=v*cart[id];}return{s,sum,miss};})
@@ -255,11 +260,12 @@ function renderRank(){
 
 function renderList(){
   const ids=Object.keys(cart); $("cnt").textContent=ids.length?"· "+ids.length:"";
-  $("list").innerHTML=ids.length?ids.map(id=>{const it=byId[id];return `<div class="row"><div class="t"><b>${esc(it.name)}</b><span>${esc(it.portion)}</span></div>
+  $("list").innerHTML=ids.length?ids.map(id=>{const it=byId[id];return `<div class="row"><div class="t"><b>${esc(it.name)}</b>${it.sizes?`<select class="sz" data-sz="${id}" aria-label="Veľkosť balenia">${it.sizes.map(v=>`<option value="${v}" ${v===qOf(it)?"selected":""}>${fmtL(v)}</option>`).join("")}</select>`:`<span>${esc(it.portion)}</span>`}</div>
     <div class="step"><button data-a="-" data-id="${id}" aria-label="Menej">−</button><input inputmode="decimal" aria-label="Množstvo" value="${String(cart[id]).replace(".",",")}" data-id="${id}"><button data-a="+" data-id="${id}" aria-label="Viac">+</button></div>
     <button class="fav ${fav.includes(id)?"on":""}" data-fav="${id}" aria-label="Obľúbené" aria-pressed="${fav.includes(id)}">${fav.includes(id)?"★":"☆"}</button><button class="del" data-del="${id}" aria-label="Odstrániť">✕</button></div>`}).join(""):'<div class="empty">Zatiaľ prázdny. Ťukni na veci nižšie.</div>';
   $("list").querySelectorAll("button[data-a]").forEach(b=>b.onclick=()=>{const it=byId[b.dataset.id],s=(it.unit==="kg"&&it.q===1)?0.5:1;cart[it.id]=Math.round(((cart[it.id]||0)+(b.dataset.a==="+"?s:-s))*100)/100;if(cart[it.id]<=0)delete cart[it.id];save();});
   $("list").querySelectorAll("input").forEach(i=>i.onchange=()=>{const v=parseFloat(i.value.replace(",","."));if(v>0)cart[i.dataset.id]=v;else delete cart[i.dataset.id];save();});
+  $("list").querySelectorAll("select[data-sz]").forEach(x=>x.onchange=()=>{sz[x.dataset.sz]=parseFloat(x.value);save();});
   $("list").querySelectorAll("button[data-del]").forEach(b=>b.onclick=()=>{delete cart[b.dataset.del];save();});
   $("list").querySelectorAll("button[data-fav]").forEach(b=>b.onclick=()=>{const id=b.dataset.fav;fav=fav.includes(id)?fav.filter(x=>x!==id):[...fav,id];save();});
   $("acts").hidden=!ids.length;
@@ -272,7 +278,7 @@ function renderAdd(){
   $("cats").querySelectorAll("button").forEach(b=>b.onclick=()=>{cat=b.dataset.c;renderAdd();});
   const q=norm($("q").value.trim());
   const list=allItems().filter(i=>(cat==="Všetko"||i.cat===cat)&&(!q||norm(i.name+" "+i.cat).includes(q)));
-  $("grid").innerHTML=list.length?list.map(i=>`<button class="it ${cart[i.id]?"in":""}" data-id="${i.id}"><b>${esc(i.name)}</b><span>${esc(i.portion)}${i.custom?" · vlastná":i.lf?" · z letákov":""}</span></button>`).join("")
+  $("grid").innerHTML=list.length?list.map(i=>`<button class="it ${cart[i.id]?"in":""}" data-id="${i.id}"><b>${esc(i.name)}</b><span>${esc(i.sizes?i.sizes.map(fmtL).join(" / "):i.portion)}${i.custom?" · vlastná":i.lf?(hasLive(i)?" · z letákov":" · tento týždeň bez akcie"):""}</span></button>`).join("")
     :`<div class="empty" style="grid-column:1/-1">Toto porovnávač nesleduje. Pridaj si to ako <a href="#" id="toOwn">vlastnú položku</a>.</div>`;
   $("grid").querySelectorAll(".it").forEach(b=>b.onclick=()=>{const id=b.dataset.id;if(cart[id])delete cart[id];else cart[id]=1;save();});
   const to=$("toOwn"); if(to) to.onclick=e=>{e.preventDefault();$("own").open=true;$("oName").value=$("q").value;$("own").scrollIntoView({behavior:"smooth"});};
@@ -316,8 +322,8 @@ function detail(s){
   $("dT").textContent=s;$("dI").style.background=COL[s];let sum=0;
   const rows=Object.keys(cart).map(id=>{const it=byId[id],p=live(it.p[s])?it.p[s]:null,n=cart[id],nn=String(n).replace(".",",");
     if(!p)return `<div class="li"><div class="t">${nn}× ${esc(it.name)}<small class="mis">${it.custom?"Cenu pre tento obchod si nezadal":(it.lf?"Tento týždeň nie je v letáku tohto obchodu":"V porovnávači pre tento obchod nie je")}</small></div>${it.custom?`<div class="p"><button class="btn ghost" style="padding:6px 10px;min-height:36px;font-size:13px" data-edit="${id}">Doplniť</button></div>`:""}</div>`;
-    const v=p.u*it.q*n;sum+=v;
-    return `<div class="li"><div class="t">${nn}× ${esc(it.name)} <span style="color:var(--mut)">(${esc(it.portion)})</span><small>${it.custom?"vlastná cena":esc(p.n)+" · "+esc(p.s)+" za "+eur(p.c)}${p.a?'<span class="ak">AKCIA'+(p.do?" do "+dateSk(p.do).replace(/ \d{4}$/,""):"")+'</span>':""}${p.app?'<span class="ak" style="background:var(--g2);color:var(--g)">S APLIKÁCIOU</span>':""}</small>${it.custom?`<small><a href="#" data-edit="${id}">upraviť</a></small>`:""}</div><div class="p">${eur(v)}${it.custom?"":`<small>${eur(p.u)}/${esc(it.unit)}</small>`}</div></div>`;}).join("");
+    const v=p.u*qOf(it)*n;sum+=v;
+    return `<div class="li"><div class="t">${nn}× ${esc(it.name)} <span style="color:var(--mut)">(${esc(portionOf(it))})</span><small>${it.custom?"vlastná cena":esc(p.n)+" · "+esc(p.s)+" za "+eur(p.c)}${p.a?'<span class="ak">AKCIA'+(p.do?" do "+dateSk(p.do).replace(/ \d{4}$/,""):"")+'</span>':""}${p.app?'<span class="ak" style="background:var(--g2);color:var(--g)">S APLIKÁCIOU</span>':""}</small>${it.custom?`<small><a href="#" data-edit="${id}">upraviť</a></small>`:""}</div><div class="p">${eur(v)}${it.custom?"":`<small>${eur(p.u)}/${esc(it.unit)}</small>`}</div></div>`;}).join("");
   $("dB").innerHTML=rows+`<div class="li" style="border:0;font-size:16px"><div class="t"><b>Spolu</b></div><div class="p">${eur(sum)}</div></div>`;
   $("dB").querySelectorAll("[data-edit]").forEach(b=>b.onclick=e=>{e.preventDefault();dlg.close();$("own").open=true;ownForm(byId[b.dataset.edit]);$("own").scrollIntoView({behavior:"smooth"});});
   dlg.showModal();
@@ -339,7 +345,7 @@ $("auto").onclick=()=>{const{n}=stats(),last=Math.min(hist.length,10),need=last<
 $("dockBtn").onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
 const dlg=$("dlg");
 
-function save(){st.set("ln.cart",cart);st.set("ln.hist",hist);st.set("ln.fav",fav);st.set("ln.shops",shops);st.set("ln.own",own);index();render();}
+function save(){st.set("ln.cart",cart);st.set("ln.hist",hist);st.set("ln.fav",fav);st.set("ln.shops",shops);st.set("ln.own",own);st.set("ln.sz",sz);index();render();}
 function render(){renderRank();renderList();renderAdd();renderShops();renderMine();}
 index();head();ownForm();render();
 
