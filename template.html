@@ -12,13 +12,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: friendly, practical, quick at the shelf
-   IDEA: a shop receipt that ranks stores
-   PICTURE: receipt card with a bar per store, cheapest on top
-   COLOUR+TYPE: basil green ground, paper white, tomato accent; Figtree
+   IDEA: a clean list that ranks stores
+   PICTURE: ranking card with a bar per store, cheapest on top
+   COLOUR+TYPE: near-white ground, fine grey lines, one basil green accent, tomato for warnings; Figtree
    LAYOUT: one column, result first, sticky bottom summary on phones */
 :root{color-scheme:light dark;
---bg:light-dark(#eef3ec,#0d1a12);--paper:light-dark(#ffffff,#15241a);--ink:light-dark(#12210f,#e9f2e6);--mut:light-dark(#5d6b5a,#9db09a);
---line:light-dark(#dfe7dc,#24382b);--g:light-dark(#14532d,#4ade80);--g2:light-dark(#dcfce7,#163a24);--tom:light-dark(#dc2626,#f87171);--tom2:light-dark(#fee2e2,#3b1717);--soft:light-dark(#f6f9f4,#11201a)}
+--bg:light-dark(#f7f8f7,#0e1210);--paper:light-dark(#ffffff,#161b18);--ink:light-dark(#151a17,#ecf0ed);--mut:light-dark(#66706a,#9aa59e);
+--line:light-dark(#e5e8e5,#272e2a);--g:light-dark(#15803d,#4ade80);--g2:light-dark(#effbf3,#15291d);--tom:light-dark(#dc2626,#f87171);--tom2:light-dark(#fef0f0,#3b1717);--soft:light-dark(#f2f4f2,#1c221f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;padding-bottom:84px}
@@ -31,13 +31,12 @@ button{cursor:pointer}
 <body>
 
 <style>
-.top{background:var(--g);color:#fff;padding:22px max(5vw,18px) 64px}
-:root .top{background:light-dark(#14532d,#0b2e18)}
+.top{color:var(--ink);padding:28px max(4vw,16px) 6px}
 .top .in{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:12px}
-.logo{width:44px;height:44px;border-radius:12px;background:#fff;display:grid;place-items:center;flex:none}
+.logo{width:44px;height:44px;border-radius:12px;background:var(--g2);display:grid;place-items:center;flex:none}
 .top h1{margin:0;font-size:26px;line-height:1.05;font-weight:800;letter-spacing:-.4px}
-.top p{margin:2px 0 0;font-size:13.5px;opacity:.85}
-.wrap{max-width:640px;margin:-48px auto 0;padding:0 12px}
+.top p{margin:2px 0 0;font-size:14px;color:var(--mut)}
+.wrap{max-width:640px;margin:14px auto 0;padding:0 max(4vw,16px)}
 </style>
 <header class="top"><div class="in">
   <div class="logo"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 6h4l3 14h13l3-10H10" fill="none" stroke="#14532d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="13" cy="26" r="2.4" fill="#dc2626"/><circle cx="23" cy="26" r="2.4" fill="#dc2626"/></svg></div>
@@ -47,18 +46,16 @@ button{cursor:pointer}
 <main class="wrap">
 
 <style>
-.card{background:var(--paper);border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:0 1px 0 var(--line),0 8px 24px -16px rgba(0,0,0,.25)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
 .card h2{font-size:17px;margin:0 0 10px;font-weight:700;display:flex;align-items:center;gap:8px}
 .card h2 .r{margin-left:auto;font-size:13.5px;font-weight:500;color:var(--mut);background:none;border:0;padding:6px}
-.rec{position:relative}
-.rec:after{content:"";position:absolute;left:0;right:0;bottom:-16px;height:10px;background:radial-gradient(circle at 6px -2px,transparent 6px,var(--paper) 6.5px) 0 0/12px 10px repeat-x}
-.st{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 4px;border-bottom:1px dashed var(--line);cursor:pointer;border-radius:10px}
+.st{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:12px 8px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:10px}
 .st:last-child{border-bottom:0}
 .st:hover{background:var(--soft)}
 .st .nm{font-weight:700;font-size:17px;display:flex;align-items:center;gap:8px}
 .st .nm i{width:12px;height:12px;border-radius:4px;flex:none}
 .st .tot{font-weight:800;font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
-.st .bar{grid-column:1/-1;height:8px;border-radius:6px;background:var(--soft);overflow:hidden}
+.st .bar{grid-column:1/-1;height:5px;border-radius:6px;background:var(--soft);overflow:hidden}
 .st .bar b{display:block;height:100%;border-radius:6px;transition:width .4s ease}
 .st .nt{grid-column:1/-1;font-size:13px;color:var(--mut)}
 .st .nt.m{color:var(--tom)}
@@ -75,7 +72,6 @@ button{cursor:pointer}
   <div id="rank"></div>
   <div id="tips"></div>
 </section>
-<div style="height:10px"></div>
 
 <style>
 .row{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -87,10 +83,36 @@ button{cursor:pointer}
 .step button{border:0;background:none;width:40px;height:44px;font-size:20px;font-weight:600;color:var(--g)}
 .step input{width:44px;border:0;background:none;text-align:center;font-weight:700;font-size:16px}
 .del{border:0;background:none;color:var(--mut);width:36px;height:44px;font-size:18px}
+.fav{border:0;background:none;color:var(--mut);width:34px;height:44px;font-size:20px}
+.fav.on{color:#d99a00}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.msg{font-size:14px;color:var(--g);margin:10px 0 0}
+.sub{font-size:14px;font-weight:700;color:var(--mut);margin:16px 0 6px}
+.often{display:flex;flex-wrap:wrap;gap:6px}
+.often button{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600;min-height:38px}
+.often button.in{border-color:var(--g);background:var(--g2)}
+.often small{color:var(--mut);font-weight:500;margin-left:5px}
+.hist{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.hist:last-child{border-bottom:0}
+.hist .t{flex:1}
+.hist .t small{display:block;color:var(--mut);font-size:13px;line-height:1.35}
+.hist .btn{padding:8px 12px;min-height:40px;font-size:14px}
 </style>
 <section class="card">
   <h2>Môj nákup <span id="cnt" style="color:var(--mut);font-weight:500;font-size:14px"></span><button class="r" id="clear">Vymazať</button></h2>
   <div id="list"></div>
+  <div class="acts" id="acts" hidden><button class="btn" id="done">Nakúpené, uložiť nákup</button></div>
+  <p class="msg" id="doneMsg" hidden></p>
+</section>
+
+<section class="card">
+  <h2>Moje nákupy</h2>
+  <button class="btn" id="auto" style="width:100%">Vytvoriť nákupný zoznam za mňa</button>
+  <p class="msg" id="autoMsg" hidden></p>
+  <div class="sub">Často kupujem</div>
+  <div class="often" id="often"></div>
+  <div class="sub">Minulé nákupy</div>
+  <div id="hist"></div>
 </section>
 
 <style>
@@ -99,7 +121,7 @@ button{cursor:pointer}
 .search input{flex:1;border:0;background:none;padding:12px 0;font-size:16px;outline:0}
 .cats{display:flex;gap:6px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}
 .cats button{flex:none;border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:7px 13px;font-size:14px;font-weight:600;min-height:38px}
-.cats button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.cats button.on{background:var(--g);color:var(--paper);border-color:var(--g)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
 .it{text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:14px;padding:10px 12px;min-height:58px;display:flex;flex-direction:column;justify-content:center}
 .it b{font-weight:600;font-size:14.5px;line-height:1.2}
@@ -143,7 +165,7 @@ details[open] summary:after{content:"–"}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;font-weight:700;font-size:14.5px;display:flex;align-items:center;gap:7px;min-height:42px}
 .chip i{width:11px;height:11px;border-radius:4px}
-.chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.chip.on{background:var(--g2);color:var(--ink);border-color:var(--g)}
 .foot{font-size:12.5px;color:var(--mut);padding:6px 8px 20px;line-height:1.55}
 .foot a{color:inherit}
 </style>
@@ -166,7 +188,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .dh i{width:14px;height:14px;border-radius:4px}
 .dh button{margin-left:auto;border:0;background:var(--soft);border-radius:10px;width:40px;height:40px;font-size:18px}
 .db{padding:4px 16px 20px}
-.li{display:flex;gap:10px;padding:11px 0;border-bottom:1px dashed var(--line);font-size:14.5px}
+.li{display:flex;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14.5px}
 .li .t{flex:1}
 .li .t small{display:block;color:var(--mut);font-size:12.5px;line-height:1.35}
 .li .p{text-align:right;font-weight:700;white-space:nowrap}
@@ -190,7 +212,7 @@ const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
 const $=id=>document.getElementById(id);
 
 let DATA=window.EMBED, cart=st.get("ln.cart",{}), shops=st.get("ln.shops",["Lidl","Kaufland","Tesco","Billa"]), own=st.get("ln.own",[]), cat="Všetko", editing=null;
-let byId={};
+let byId={}; let hist=st.get("ln.hist",[]), fav=st.get("ln.fav",[]);
 function index(){ byId={}; for(const i of DATA.items) byId[i.id]=i; for(const o of own) byId[o.id]=o; for(const k of Object.keys(cart)) if(!byId[k]) delete cart[k]; }
 
 function dateSk(s){const [y,m,d]=s.split("-").map(Number);return d+". "+m+". "+y;}
@@ -235,10 +257,12 @@ function renderList(){
   const ids=Object.keys(cart); $("cnt").textContent=ids.length?"· "+ids.length:"";
   $("list").innerHTML=ids.length?ids.map(id=>{const it=byId[id];return `<div class="row"><div class="t"><b>${esc(it.name)}</b><span>${esc(it.portion)}</span></div>
     <div class="step"><button data-a="-" data-id="${id}" aria-label="Menej">−</button><input inputmode="decimal" aria-label="Množstvo" value="${String(cart[id]).replace(".",",")}" data-id="${id}"><button data-a="+" data-id="${id}" aria-label="Viac">+</button></div>
-    <button class="del" data-del="${id}" aria-label="Odstrániť">✕</button></div>`}).join(""):'<div class="empty">Zatiaľ prázdny. Ťukni na veci nižšie.</div>';
+    <button class="fav ${fav.includes(id)?"on":""}" data-fav="${id}" aria-label="Obľúbené" aria-pressed="${fav.includes(id)}">${fav.includes(id)?"★":"☆"}</button><button class="del" data-del="${id}" aria-label="Odstrániť">✕</button></div>`}).join(""):'<div class="empty">Zatiaľ prázdny. Ťukni na veci nižšie.</div>';
   $("list").querySelectorAll("button[data-a]").forEach(b=>b.onclick=()=>{const it=byId[b.dataset.id],s=(it.unit==="kg"&&it.q===1)?0.5:1;cart[it.id]=Math.round(((cart[it.id]||0)+(b.dataset.a==="+"?s:-s))*100)/100;if(cart[it.id]<=0)delete cart[it.id];save();});
   $("list").querySelectorAll("input").forEach(i=>i.onchange=()=>{const v=parseFloat(i.value.replace(",","."));if(v>0)cart[i.dataset.id]=v;else delete cart[i.dataset.id];save();});
   $("list").querySelectorAll("button[data-del]").forEach(b=>b.onclick=()=>{delete cart[b.dataset.del];save();});
+  $("list").querySelectorAll("button[data-fav]").forEach(b=>b.onclick=()=>{const id=b.dataset.fav;fav=fav.includes(id)?fav.filter(x=>x!==id):[...fav,id];save();});
+  $("acts").hidden=!ids.length;
 }
 
 function allItems(){return [...DATA.items,...own];}
@@ -272,6 +296,22 @@ $("ownForm").onsubmit=e=>{e.preventDefault();const name=$("oName").value.trim();
   ownForm();save();};
 $("oCancel").onclick=()=>ownForm();
 
+// minulé nákupy a obľúbené
+function stats(){const n={},q={};for(const h of hist.slice(0,10))for(const id in h.items){if(!byId[id])continue;n[id]=(n[id]||0)+1;(q[id]=q[id]||[]).push(h.items[id]);}return{n,q};}
+function usual(a){const c={};let b=a[0],m=0;for(const x of a){c[x]=(c[x]||0)+1;if(c[x]>m){m=c[x];b=x;}}return b;}
+function often(){const{n,q}=stats(),need=hist.length>=3?2:1;
+  const ids=[...new Set([...fav.filter(id=>byId[id]),...Object.keys(n).filter(id=>n[id]>=need)])];
+  return ids.map(id=>({id,n:n[id]||0,f:fav.includes(id),qty:q[id]?usual(q[id]):1})).sort((a,b)=>(b.f-a.f)||(b.n-a.n)||byId[a.id].name.localeCompare(byId[b.id].name,"sk"));}
+function renderMine(){
+  const o=often();
+  $("often").innerHTML=o.length?o.map(x=>`<button class="${cart[x.id]?"in":""}" data-id="${esc(x.id)}">${x.f?"★ ":""}${esc(byId[x.id].name)}${x.n?`<small>${x.n}×</small>`:""}</button>`).join(""):'<div class="empty" style="padding:6px 0;text-align:left">Zatiaľ nič. Hviezdičkou ☆ v nákupe si označ obľúbené veci, alebo po nákupe ťukni na „Nakúpené“.</div>';
+  $("often").querySelectorAll("button").forEach(b=>b.onclick=()=>{const id=b.dataset.id;if(cart[id])delete cart[id];else cart[id]=(o.find(x=>x.id===id)||{}).qty||1;save();});
+  $("hist").innerHTML=hist.length?hist.slice(0,8).map((h,i)=>{const names=Object.keys(h.items).filter(id=>byId[id]).map(id=>byId[id].name);
+    return `<div class="hist"><div class="t"><b>${esc(dateSk(h.d))}</b> · ${names.length} ${names.length===1?"vec":names.length<5?"veci":"vecí"}${h.s?" · "+esc(h.s)+" "+eur(h.sum):""}<small>${esc(names.slice(0,5).join(", "))}${names.length>5?"…":""}</small></div><button class="btn ghost" data-again="${i}">Znova</button><button class="del" data-hdel="${i}" aria-label="Zmazať nákup">✕</button></div>`;}).join(""):'<div class="empty" style="padding:6px 0;text-align:left">Žiadne uložené nákupy.</div>';
+  $("hist").querySelectorAll("[data-again]").forEach(b=>b.onclick=()=>{const h=hist[+b.dataset.again];for(const id in h.items)if(byId[id])cart[id]=h.items[id];save();window.scrollTo({top:0,behavior:"smooth"});});
+  $("hist").querySelectorAll("[data-hdel]").forEach(b=>b.onclick=()=>{hist.splice(+b.dataset.hdel,1);save();});
+}
+
 function detail(s){
   $("dT").textContent=s;$("dI").style.background=COL[s];let sum=0;
   const rows=Object.keys(cart).map(id=>{const it=byId[id],p=live(it.p[s])?it.p[s]:null,n=cart[id],nn=String(n).replace(".",",");
@@ -287,11 +327,20 @@ const clr=$("clear");let clrT;
 clr.onclick=()=>{if(!Object.keys(cart).length)return;if(clr.dataset.s){clearTimeout(clrT);delete clr.dataset.s;clr.textContent="Vymazať";cart={};save();return;}
   clr.dataset.s=1;clr.textContent="Naozaj vymazať?";clrT=setTimeout(()=>{delete clr.dataset.s;clr.textContent="Vymazať";},3000);};
 $("q").oninput=renderAdd;
+$("done").onclick=()=>{const ids=Object.keys(cart);if(!ids.length)return;const full=totals().filter(r=>!r.miss.length);
+  hist.unshift({d:TODAY,items:{...cart},s:full.length?full[0].s:"",sum:full.length?Math.round(full[0].sum*100)/100:0});hist=hist.slice(0,30);cart={};
+  const m=$("doneMsg");m.hidden=false;m.textContent="Nákup uložený ("+ids.length+" "+(ids.length===1?"vec":ids.length<5?"veci":"vecí")+"). Nabudúce ti zoznam vytvorím jedným ťuknutím.";setTimeout(()=>{m.hidden=true;},6000);save();};
+$("auto").onclick=()=>{const{n}=stats(),last=Math.min(hist.length,10),need=last<=2?1:Math.max(2,Math.ceil(last*0.4));
+  const pick=often().filter(x=>x.f||x.n>=need),added=[];
+  for(const x of pick)if(!cart[x.id]){cart[x.id]=x.qty;added.push(byId[x.id].name);}
+  const m=$("autoMsg");m.hidden=false;
+  m.textContent=!pick.length?"Najprv ulož aspoň jeden nákup alebo si označ obľúbené veci hviezdičkou ☆.":added.length?"Pridal som "+added.length+": "+added.join(", ")+".":"Všetko, čo kupuješ často, už v zozname máš.";
+  save();if(added.length)window.scrollTo({top:0,behavior:"smooth"});};
 $("dockBtn").onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
 const dlg=$("dlg");
 
-function save(){st.set("ln.cart",cart);st.set("ln.shops",shops);st.set("ln.own",own);index();render();}
-function render(){renderRank();renderList();renderAdd();renderShops();}
+function save(){st.set("ln.cart",cart);st.set("ln.hist",hist);st.set("ln.fav",fav);st.set("ln.shops",shops);st.set("ln.own",own);index();render();}
+function render(){renderRank();renderList();renderAdd();renderShops();renderMine();}
 index();head();ownForm();render();
 
 // v repozitári: načítaj najnovšie ceny zo súboru data.json (aktualizuje ho automatika)
