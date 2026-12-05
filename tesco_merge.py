@@ -58,6 +58,8 @@ def main():
         if promo:
             old = it["p"].get("Tesco")
             if not old or old.get("do", "") < date or old["u"] >= promo["u"]:
+                if old and old.get("next"):
+                    promo["next"] = old["next"]
                 it["p"]["Tesco"] = promo
     # „hocijaká“ minerálka = najlacnejšia voda za liter pri každej veľkosti
     waters = [it for it in data["items"] if it.get("water") and it.get("r", {}).get("Tesco")]

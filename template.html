@@ -226,7 +226,9 @@ function live(p){return p&&!(p.do&&p.do<TODAY);}
 const fmtL=v=>String(v).replace(".",",")+" l";
 function qOf(it){const v=sz[it.id];return it.sizes&&it.sizes.includes(v)?v:it.q;}
 function portionOf(it){return it.sizes?fmtL(qOf(it)):it.portion;}
-function offer(it,s){const q=qOf(it),p=it.p[s];let best=live(p)?{...p,v:p.u*q}:null;
+function started(p){return p&&live(p)&&!(p.od&&p.od>TODAY);}
+function offer(it,s){const q=qOf(it),p0=it.p[s];let best=null;
+  for(const p of [p0,p0&&p0.next]){if(!started(p))continue;const sz=parseFloat(String(p.s||"").replace(",","."));const v=(!/[×x]/.test(p.s||"")&&Math.abs(sz-q)<1e-6)?p.c:p.u*q;if(!best||v<best.v)best={...p,v};}
   const r=it.r&&it.r[s];
   if(r){let o=r[String(q)];if(o)o={n:o.n,s:fmtL(q),c:o.c,u:o.c/q,v:o.c};
     else{let m=null;for(const k in r){const u=r[k].c/parseFloat(k);if(!m||u<m.u)m={n:r[k].n,s:fmtL(parseFloat(k)),c:r[k].c,u};}if(m)o={...m,v:m.u*q,approx:1};}
