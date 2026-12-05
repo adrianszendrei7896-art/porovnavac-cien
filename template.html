@@ -203,8 +203,8 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 <script>window.EMBED = __DATA__;</script>
 <script>
 {
-const SHOPS=["Lidl","Kaufland","Tesco","Billa","Biedronka","Terno","Fresh"];
-const COL={Lidl:"#0050aa",Kaufland:"#e10915",Tesco:"#00539f",Billa:"#f5c400",Biedronka:"#d6001c",Terno:"#f26a10",Fresh:"#7ab929"};
+const SHOPS=["Lidl","Kaufland","Tesco","Billa","Biedronka","COOP Jednota","Terno","Fresh"];
+const COL={Lidl:"#0050aa",Kaufland:"#e10915",Tesco:"#00539f",Billa:"#f5c400",Biedronka:"#d6001c","COOP Jednota":"#00843d",Terno:"#f26a10",Fresh:"#7ab929"};
 const CAT_ORDER=["Pečivo","Mliečne a vajcia","Mäso a údeniny","Ovocie a zelenina","Trvanlivé","Vody a nápoje","Alkohol","Drogéria","Sladkosti","Iné"];
 const st={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));

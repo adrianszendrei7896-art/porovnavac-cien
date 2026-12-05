@@ -22,7 +22,7 @@ def main():
         if len(rows) < 2:
             kept.append(it["name"])
             continue
-        keep = {k: v for k, v in it["p"].items() if v.get("lf")}  # ceny z letákov (napr. Biedronka) ponechaj
+        keep = {k: v for k, v in it["p"].items() if v.get("lf") and (v.get("do", "9999") >= date or (v.get("next") or {}).get("do", "") >= date)}  # ceny z letákov (napr. Biedronka) ponechaj
         it["p"] = {VMAP[k]: {"n": v[0], "s": v[1], "c": v[2], "u": v[3], "a": v[5]} for k, v in rows.items()}
         it["p"].update(keep)
         updated += 1
